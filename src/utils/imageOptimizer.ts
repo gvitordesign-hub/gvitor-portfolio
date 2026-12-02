@@ -4,7 +4,7 @@
  * - Supabase Storage: usa o renderizador dinâmico (WebP redimensionado).
  * - Unsplash: parâmetros de largura/qualidade/formato automático.
  * - Mídia local (/portfolio/...): usa as versões geradas por `npm run optimize:media`
- *     imagem  -> <nome>.md.webp (até 900px) ou <nome>.lg.webp (acima disso)
+ *     imagem  -> <nome>.sm.webp (até 500px), <nome>.md.webp (até 900px) ou <nome>.lg.webp (acima disso)
  *     vídeo   -> <nome>.web.mp4
  *   Os componentes (OptimizedImg / OptimizedVideo) voltam ao original caso a versão
  *   otimizada ainda não exista.
@@ -23,7 +23,7 @@ export const getOptimizedImageUrl = (url: string, width: number = 800): string =
 
   // 1. Mídia local do portfólio
   if (LOCAL_IMG_RE.test(url)) {
-    return url.replace(/\.(png|jpe?g)$/i, width <= 900 ? '.md.webp' : '.lg.webp');
+    return url.replace(/\.(png|jpe?g)$/i, width <= 500 ? '.sm.webp' : width <= 900 ? '.md.webp' : '.lg.webp');
   }
 
   // 2. Supabase Storage

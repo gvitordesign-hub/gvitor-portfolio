@@ -98,11 +98,15 @@ interface ProjectCardProps {
   project: Project;
   position: number;
   total: number;
+  /** Só baixa as imagens quando a fileira está chegando na tela. */
+  load: boolean;
+  /** As folhas da "pasta" só abrem com mouse; no toque nem são baixadas. */
+  withStack: boolean;
   movedRef: React.RefObject<number>;
   onSelect: SelectProject;
 }
 
-const ProjectCard: React.FC<ProjectCardProps> = ({ project, position, total, movedRef, onSelect }) => {
+const ProjectCard: React.FC<ProjectCardProps> = ({ project, position, total, load, withStack, movedRef, onSelect }) => {
   const [hot, setHot] = useState(false);
 
   const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
@@ -113,7 +117,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, position, total, mov
 
   return (
     <li style={{ '--i': position - 1 } as React.CSSProperties} className="pcard-item relative shrink-0 snap-start w-[72vw] max-w-[340px] sm:w-[clamp(280px,24vw,420px)] sm:max-w-none hover:z-10 focus-within:z-10">
-      <CardStack pieces={project.media.slice(1, 1 + MAX_SHEETS)} />
+      {load && withStack && <CardStack pieces={project.media.slice(1, 1 + MAX_SHEETS)} />}
       <button
         type="button"
         data-cursor="Abrir"
@@ -124,7 +128,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, position, total, mov
         onPointerLeave={() => setHot(false)}
         className="pcard group relative z-[1] block w-full aspect-[4/5] overflow-hidden bg-[#111] text-left cursor-pointer"
       >
-        <Cover project={project} width={900} playing={hot} />
+        {load && <Cover project={project} width={900} playing={hot} />}
 
         <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black via-black/35 to-transparent" />
 
@@ -166,6 +170,8 @@ interface ProjectRowProps {
 export const ProjectRow: React.FC<ProjectRowProps> = ({ title, projects, onSelect, rowIndex = 0 }) => {
   const headingId = useId();
   const [rowRef, inView] = useInView<HTMLElement>(0.12);
+  const [nearRef, near] = useInView<HTMLDivElement>(0, '300px 0px');
+  const canHover = useMediaQuery('(hover: hover) and (pointer: fine)');
   const scrollerRef = useRef<HTMLUListElement>(null);
   const movedRef = useDragScroll(scrollerRef);
   const reduced = useMediaQuery('(prefers-reduced-motion: reduce)', false);
@@ -207,7 +213,7 @@ export const ProjectRow: React.FC<ProjectRowProps> = ({ title, projects, onSelec
       className={`prow ${inView ? 'is-in' : ''}`}
       style={{ '--dir': rowIndex % 2 === 0 ? 1 : -1 } as React.CSSProperties}
     >
-      <div className="relative z-10 mb-2 sm:mb-3 flex items-end justify-between gap-4 px-5 sm:px-10">
+      <div ref={nearRef} className="relative z-10 mb-2 sm:mb-3 flex items-end justify-between gap-4 px-5 sm:px-10">
         <h3 id={headingId} className="font-title text-3xl sm:text-5xl font-bold uppercase leading-none tracking-[0.01em]">
           {title}
           <span className="ml-3 align-middle font-mono text-[11px] font-normal tracking-[0.18em] text-gray-500">{pad(projects.length)}</span>
@@ -248,6 +254,8 @@ export const ProjectRow: React.FC<ProjectRowProps> = ({ title, projects, onSelec
             project={project}
             position={i + 1}
             total={projects.length}
+            load={near || inView}
+            withStack={canHover && inView}
             movedRef={movedRef}
             onSelect={onSelect}
           />

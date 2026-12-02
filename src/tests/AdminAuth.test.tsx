@@ -13,6 +13,10 @@ vi.mock('../config/firebase', () => ({
   db: {},
   auth: {},
   storage: {},
+}));
+
+vi.mock('../config/firebaseEnv', () => ({
+  firebaseConfig: {},
   isFirebaseConfigured: () => true,
 }));
 
@@ -97,6 +101,6 @@ describe('Login do admin com Firebase Auth', () => {
     await fillAndSubmit('dono@exemplo.com', 'senha-forte');
 
     fireEvent.click(await screen.findByRole('button', { name: /sair/i }));
-    expect(m.signOut).toHaveBeenCalled();
+    await waitFor(() => expect(m.signOut).toHaveBeenCalled());
   });
 });

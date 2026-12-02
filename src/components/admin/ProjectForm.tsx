@@ -1,6 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { useProjects } from '../../context/ProjectContext';
-import { storage, isFirebaseConfigured } from '../../config/firebase';
+import { storage } from '../../config/firebase';
+import { isFirebaseConfigured } from '../../config/firebaseEnv';
 import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
 import { Plus, Trash2, CheckCircle2, Upload, Loader2 } from 'lucide-react';
 import type { MediaItem } from '../../data/projects';

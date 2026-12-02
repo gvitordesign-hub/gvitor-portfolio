@@ -1,4 +1,4 @@
-import React, { useMemo, useRef } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDown } from 'lucide-react';
 import { useProjects } from '../../context/ProjectContext';
 import { CoverRing } from './CoverRing';
@@ -11,6 +11,13 @@ import { isVideoCover } from '../../utils/media';
 export const StudioHero: React.FC = () => {
   const { projects } = useProjects();
   const stageRef = useRef<HTMLElement>(null);
+  const [ringReady, setRingReady] = useState(false);
+
+  // Garantia: se alguma capa do anel falhar, a esteira entra assim mesmo.
+  useEffect(() => {
+    const timer = window.setTimeout(() => setRingReady(true), 8000);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   // Só capas estáticas entram no anel 3D (vídeos pesariam).
   const stills = useMemo(() => projects.filter((p) => !isVideoCover(p.heroImage)), [projects]);
@@ -34,10 +41,10 @@ export const StudioHero: React.FC = () => {
       {/* Título só para leitores de tela e buscadores */}
       <h1 className="sr-only">GVITOR Design: direção de arte e motion para artistas e grandes eventos</h1>
 
-      {/* Esteira transparente de capas ao fundo */}
-      <CoverConveyor projects={stills} />
+      {/* Esteira transparente de capas ao fundo: só entra depois que o anel carregou */}
+      {ringReady && <CoverConveyor projects={stills} />}
 
-      <CoverRing projects={stills} />
+      <CoverRing projects={stills} onReady={() => setRingReady(true)} />
 
       <div className="relative z-10 mb-6">
         <SpecularButton

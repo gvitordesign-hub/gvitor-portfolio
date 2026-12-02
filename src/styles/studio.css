@@ -410,7 +410,13 @@ html.cursor-on [data-cursor] {
   scale: calc(1 + var(--hp, 0) * 0.22);
   opacity: calc(1 - var(--hp, 0) * 1.15);
 }
+@keyframes hero-conveyor-in {
+  from {
+    opacity: 0;
+  }
+}
 #top .hero-conveyor {
+  animation: hero-conveyor-in 1.2s ease;
   translate: 0 calc(var(--hp, 0) * 12vh);
 }
 #top .hero-cue {

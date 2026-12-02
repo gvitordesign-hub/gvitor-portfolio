@@ -5,7 +5,7 @@
  * Adaptado para React/Tailwind: o anel 3D de cartões agora mostra as capas do portfólio.
  * Os estilos ficam em src/styles/studio.css, com o prefixo "cover-ring" para não colidir com outros.
  */
-import React from 'react';
+import React, { useRef } from 'react';
 import type { Project } from '../../data/projects';
 import { OptimizedImg } from '../OptimizedMedia';
 
@@ -28,12 +28,20 @@ const MAX_CARDS = 10;
 interface CoverRingProps {
   /** Projetos com capa em imagem (os de capa em vídeo não entram). */
   projects: Project[];
+  /** Avisa quando todas as capas do anel terminaram de carregar. */
+  onReady?: () => void;
 }
 
 /** Anel 3D giratório com as capas dos projetos. Decorativo: fica oculto para leitores de tela. */
-export const CoverRing: React.FC<CoverRingProps> = ({ projects }) => {
+export const CoverRing: React.FC<CoverRingProps> = ({ projects, onReady }) => {
+  const loaded = useRef(new Set<string>());
   const cards = projects.slice(0, MAX_CARDS);
   if (cards.length === 0) return null;
+
+  const handleLoad = (id: string) => {
+    loaded.current.add(id);
+    if (loaded.current.size === cards.length) onReady?.();
+  };
 
   return (
     <div aria-hidden="true" className="cover-ring">
@@ -50,7 +58,8 @@ export const CoverRing: React.FC<CoverRingProps> = ({ projects }) => {
                 width={500}
                 alt=""
                 draggable={false}
-                loading={index < 4 ? 'eager' : 'lazy'}
+                fetchPriority={index === 0 ? 'high' : 'low'}
+                onLoad={() => handleLoad(project.id)}
                 className="h-full w-full object-cover"
               />
             </div>

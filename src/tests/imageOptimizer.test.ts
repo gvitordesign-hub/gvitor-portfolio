@@ -2,7 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { getOptimizedImageUrl, getOptimizedVideoUrl } from '../utils/imageOptimizer';
 
 describe('Otimização de mídia', () => {
-  it('mapeia imagens locais para WebP md/lg conforme a largura', () => {
+  it('mapeia imagens locais para WebP sm/md/lg conforme a largura', () => {
+    expect(getOptimizedImageUrl('/portfolio/pagode-day/a.png', 500)).toBe('/portfolio/pagode-day/a.sm.webp');
     expect(getOptimizedImageUrl('/portfolio/pagode-day/PAGODE DAY - PRINCIPAL.png', 600)).toBe(
       '/portfolio/pagode-day/PAGODE DAY - PRINCIPAL.md.webp',
     );

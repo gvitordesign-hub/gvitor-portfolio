@@ -46,7 +46,7 @@ export const CoverConveyor: React.FC<CoverConveyorProps> = ({ projects }) => {
                   >
                     <OptimizedImg
                       src={project.heroImage}
-                      width={600}
+                      width={480}
                       alt=""
                       loading="lazy"
                       draggable={false}

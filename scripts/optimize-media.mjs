@@ -1,7 +1,7 @@
 /**
  * Gera versões otimizadas da mídia do portfólio, SEM tocar nos originais.
  *
- *  - Imagens (.png/.jpg/.jpeg) -> <nome>.md.webp (900px) e <nome>.lg.webp (1600px)
+ *  - Imagens (.png/.jpg/.jpeg) -> <nome>.sm.webp (480px), <nome>.md.webp (900px) e <nome>.lg.webp (1600px)
  *  - Vídeos (.mp4/.m4v)        -> <nome>.web.mp4 (H.264, lado menor <= 1080px, faststart)
  *
  * Uso:  npm run optimize:media
@@ -17,7 +17,7 @@ import ffmpegPath from 'ffmpeg-static';
 const ROOT = path.resolve('public/portfolio');
 const IMG_RE = /\.(png|jpe?g)$/i;
 const VID_RE = /\.(mp4|m4v)$/i;
-const DERIVED_RE = /\.(md|lg)\.webp$|\.web\.mp4$/i;
+const DERIVED_RE = /\.(sm|md|lg)\.webp$|\.web\.mp4$/i;
 
 async function walk(dir) {
   const out = [];
@@ -34,7 +34,7 @@ const mb = (n) => (n / 1048576).toFixed(1) + 'MB';
 
 async function optimizeImage(file) {
   const meta = await sharp(file).metadata();
-  for (const [suffix, width, quality] of [['md', 900, 78], ['lg', 1600, 82]]) {
+  for (const [suffix, width, quality] of [['sm', 480, 72], ['md', 900, 78], ['lg', 1600, 82]]) {
     const target = `${base(file)}.${suffix}.webp`;
     if (existsSync(target)) continue;
     await sharp(file)

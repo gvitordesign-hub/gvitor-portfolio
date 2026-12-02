@@ -3,8 +3,9 @@ import { useEffect, useRef, useState } from 'react';
 /**
  * Devolve [ref, visivel]: `visivel` vira true (e fica) quando o elemento entra na tela.
  * Sem IntersectionObserver (ex.: testes) já nasce visível, para o conteúdo nunca ficar escondido.
+ * `rootMargin` antecipa o aviso (ex.: '500px 0px' = 500px antes de aparecer).
  */
-export const useInView = <T extends Element>(threshold: number = 0.2) => {
+export const useInView = <T extends Element>(threshold: number = 0.2, rootMargin: string = '0px') => {
   const ref = useRef<T>(null);
   const [inView, setInView] = useState<boolean>(() => typeof IntersectionObserver === 'undefined');
 
@@ -18,11 +19,11 @@ export const useInView = <T extends Element>(threshold: number = 0.2) => {
           observer.disconnect();
         }
       },
-      { threshold },
+      { threshold, rootMargin },
     );
     observer.observe(el);
     return () => observer.disconnect();
-  }, [threshold]);
+  }, [threshold, rootMargin]);
 
   return [ref, inView] as const;
 };

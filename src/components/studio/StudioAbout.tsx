@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Plus } from 'lucide-react';
-import profileImg from '../../assets/profile.jpg';
+import profileImg from '../../assets/profile.webp';
 import { useProjects } from '../../context/ProjectContext';
 import { useInView } from '../../hooks/useInView';
 
@@ -56,9 +56,9 @@ const LensPhoto: React.FC = () => {
       data-cursor=""
       className="lens relative aspect-[4/5] w-full max-w-md overflow-hidden bg-darkCard border border-white/10"
     >
-      <img src={profileImg} alt="Gonçalo Vitor" className="absolute inset-0 w-full h-full object-cover object-top grayscale contrast-110" />
+      <img src={profileImg} loading="lazy" alt="Gonçalo Vitor" className="absolute inset-0 w-full h-full object-cover object-top grayscale contrast-110" />
       <img
-        src={profileImg}
+        src={profileImg} loading="lazy"
         alt=""
         aria-hidden="true"
         className="lens-top absolute inset-0 w-full h-full object-cover object-top"

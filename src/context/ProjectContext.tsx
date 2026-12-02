@@ -1,19 +1,29 @@
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
-import { db, auth, isFirebaseConfigured } from '../config/firebase';
-import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'firebase/auth';
+import { isFirebaseConfigured } from '../config/firebaseEnv';
 import type { User } from 'firebase/auth';
-import { 
-  collection, 
-  addDoc, 
-  deleteDoc, 
-  doc, 
-  updateDoc, 
-  onSnapshot, 
-  query, 
-  orderBy 
-} from 'firebase/firestore';
 import { projectsData as fallbackProjects } from '../data/projects';
 import type { Project } from '../data/projects';
+
+// A biblioteca do Firebase é pesada: só é baixada se as chaves estiverem configuradas.
+const importFirebase = async () => {
+  const [config, authLib, store] = await Promise.all([
+    import('../config/firebase'),
+    import('firebase/auth'),
+    import('firebase/firestore'),
+  ]);
+  return { db: config.db!, auth: config.auth!, authLib, store };
+};
+
+let firebasePromise: ReturnType<typeof importFirebase> | null = null;
+
+/** Carrega uma única vez; se a rede falhar, a próxima chamada tenta de novo. */
+const loadFirebase = () => {
+  firebasePromise ??= importFirebase().catch((err) => {
+    firebasePromise = null;
+    throw err;
+  });
+  return firebasePromise;
+};
 
 export interface ProjectContextType {
   projects: Project[];
@@ -55,10 +65,10 @@ const loginErrorMessage = (code: string): string => {
 const ProjectContext = createContext<ProjectContextType | undefined>(undefined);
 
 export const ProjectProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [projects, setProjects] = useState<Project[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [projects, setProjects] = useState<Project[]>(() => (isFirebaseConfigured() ? [] : fallbackProjects));
+  const [loading, setLoading] = useState<boolean>(() => !!isFirebaseConfigured());
   const [user, setUser] = useState<User | null>(null);
-  const [authReady, setAuthReady] = useState<boolean>(() => !auth);
+  const [authReady, setAuthReady] = useState<boolean>(() => !isFirebaseConfigured());
   const [needsSeed, setNeedsSeed] = useState<boolean>(false);
   const seededRef = useRef(false);
   const isAdmin = !!user;
@@ -66,55 +76,84 @@ export const ProjectProvider: React.FC<{ children: React.ReactNode }> = ({ child
   useEffect(() => {
     if (!isFirebaseConfigured()) {
       console.warn("Firebase não está configurado. Usando fallbacks locais.");
-      setProjects(fallbackProjects);
-      setLoading(false);
       return;
     }
 
-    // Ouvinte em Tempo Real para sincronização instantânea
-    const q = query(collection(db!, 'projects'), orderBy('sort_order', 'asc'));
-    
-    const unsubscribe = onSnapshot(q, (snapshot) => {
-      const list: Project[] = [];
-      snapshot.forEach((docSnapshot) => {
-        list.push({ id: docSnapshot.id, ...docSnapshot.data() } as Project);
-      });
+    let cancelled = false;
+    let unsubscribe = () => {};
 
-      if (list.length === 0) {
-        // Coleção vazia: visitantes veem os projetos estáticos; o admin logado os grava no Firestore (ver efeito abaixo).
-        setProjects(fallbackProjects);
-        setNeedsSeed(true);
-      } else {
-        setProjects(list);
-        setNeedsSeed(false);
-      }
-      setLoading(false);
-    }, (error) => {
-      console.error("Falha ao escutar Firestore. Ativando fallbacks locais:", error);
+    const applyFallback = (error: unknown) => {
+      console.error('Falha ao escutar Firestore. Ativando fallbacks locais:', error);
       setProjects(fallbackProjects);
       setLoading(false);
-    });
+    };
 
-    return () => unsubscribe();
+    // Ouvinte em tempo real para sincronização instantânea
+    loadFirebase()
+      .then(({ db, store }) => {
+        if (cancelled) return;
+        const q = store.query(store.collection(db, 'projects'), store.orderBy('sort_order', 'asc'));
+        unsubscribe = store.onSnapshot(
+          q,
+          (snapshot) => {
+            const list: Project[] = [];
+            snapshot.forEach((docSnapshot) => {
+              list.push({ id: docSnapshot.id, ...docSnapshot.data() } as Project);
+            });
+
+            if (list.length === 0) {
+              // Coleção vazia: visitantes veem os projetos estáticos; o admin logado os grava no Firestore (ver efeito abaixo).
+              setProjects(fallbackProjects);
+              setNeedsSeed(true);
+            } else {
+              setProjects(list);
+              setNeedsSeed(false);
+            }
+            setLoading(false);
+          },
+          applyFallback,
+        );
+      })
+      .catch(applyFallback);
+
+    return () => {
+      cancelled = true;
+      unsubscribe();
+    };
   }, []);
 
   // Sessão do administrador (Firebase Auth restaura o login salvo automaticamente).
   useEffect(() => {
-    if (!auth) return;
-    return onAuthStateChanged(auth, (u) => {
-      setUser(u);
-      setAuthReady(true);
-    });
+    if (!isFirebaseConfigured()) return;
+    let cancelled = false;
+    let unsubscribe = () => {};
+    loadFirebase()
+      .then(({ auth, authLib }) => {
+        if (cancelled) return;
+        unsubscribe = authLib.onAuthStateChanged(auth, (u) => {
+          setUser(u);
+          setAuthReady(true);
+        });
+      })
+      .catch((err) => {
+        console.error('Falha ao carregar o Firebase Auth:', err);
+        setAuthReady(true);
+      });
+    return () => {
+      cancelled = true;
+      unsubscribe();
+    };
   }, []);
 
   // Semeia o Firestore com os projetos estáticos uma única vez, somente por um admin autenticado
   // (visitantes não têm permissão de escrita).
   useEffect(() => {
-    if (!isAdmin || !needsSeed || seededRef.current || !db) return;
+    if (!isAdmin || !needsSeed || seededRef.current || !isFirebaseConfigured()) return;
     seededRef.current = true;
     (async () => {
+      const { db, store } = await loadFirebase();
       for (const [idx, proj] of fallbackProjects.entries()) {
-        await addDoc(collection(db!, 'projects'), {
+        await store.addDoc(store.collection(db, 'projects'), {
           title: proj.title,
           client: proj.client,
           year: proj.year,
@@ -141,8 +180,9 @@ export const ProjectProvider: React.FC<{ children: React.ReactNode }> = ({ child
     }
 
     try {
+      const { db, store } = await loadFirebase();
       const nextSortOrder = projects.length;
-      await addDoc(collection(db!, 'projects'), {
+      await store.addDoc(store.collection(db, 'projects'), {
         ...newProj,
         sort_order: nextSortOrder
       });
@@ -159,13 +199,14 @@ export const ProjectProvider: React.FC<{ children: React.ReactNode }> = ({ child
     if (!isFirebaseConfigured()) return;
 
     try {
+      const { db, store } = await loadFirebase();
       // Excluir o documento correspondente
-      await deleteDoc(doc(db!, 'projects', id));
+      await store.deleteDoc(store.doc(db, 'projects', id));
 
       // Re-ordenar os demais projetos remanescentes para manter sequência limpa
       await Promise.all(
         updatedLocal.map((proj, idx) => 
-          updateDoc(doc(db!, 'projects', proj.id), { sort_order: idx })
+          store.updateDoc(store.doc(db, 'projects', proj.id), { sort_order: idx })
         )
       );
     } catch (err) {
@@ -182,10 +223,11 @@ export const ProjectProvider: React.FC<{ children: React.ReactNode }> = ({ child
     if (!isFirebaseConfigured()) return;
 
     try {
+      const { db, store } = await loadFirebase();
       // Atualizar sort_order de todos no Firestore em lote
       await Promise.all(
         reorderedList.map((proj, idx) => 
-          updateDoc(doc(db!, 'projects', proj.id), { sort_order: idx })
+          store.updateDoc(store.doc(db, 'projects', proj.id), { sort_order: idx })
         )
       );
     } catch (err) {
@@ -194,9 +236,10 @@ export const ProjectProvider: React.FC<{ children: React.ReactNode }> = ({ child
   };
 
   const loginAdmin = async (email: string, password: string): Promise<LoginResult> => {
-    if (!auth) return { ok: false, message: 'Firebase não está configurado neste ambiente.' };
+    if (!isFirebaseConfigured()) return { ok: false, message: 'Firebase não está configurado neste ambiente.' };
     try {
-      await signInWithEmailAndPassword(auth, email.trim(), password);
+      const { auth, authLib } = await loadFirebase();
+      await authLib.signInWithEmailAndPassword(auth, email.trim(), password);
       return { ok: true };
     } catch (err) {
       const code = (err as { code?: string }).code ?? '';
@@ -205,7 +248,9 @@ export const ProjectProvider: React.FC<{ children: React.ReactNode }> = ({ child
   };
 
   const logoutAdmin = async () => {
-    if (auth) await signOut(auth);
+    if (!isFirebaseConfigured()) return;
+    const { auth, authLib } = await loadFirebase();
+    await authLib.signOut(auth);
   };
 
   return (
@@ -218,7 +263,7 @@ export const ProjectProvider: React.FC<{ children: React.ReactNode }> = ({ child
       isAdmin,
       adminEmail: user?.email ?? null,
       authReady,
-      authAvailable: !!auth,
+      authAvailable: !!isFirebaseConfigured(),
       loginAdmin,
       logoutAdmin
     }}>
