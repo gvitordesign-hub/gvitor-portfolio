@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, act } from '@testing-library/react';
+import { render, screen, fireEvent, act, within } from '@testing-library/react';
 import { describe, it, expect, beforeEach } from 'vitest';
 import App from '../App';
 import { ProjectProvider } from '../context/ProjectContext';
@@ -29,11 +29,12 @@ describe('Integração Completa do App', () => {
 
     expect(screen.queryByText('O DESAFIO (BRIEFING)')).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Abrir projeto: Arraiá do Boteco Teaser 3D' }));
+    fireEvent.click(screen.getByRole('link', { name: 'Abrir projeto: Arraiá do Boteco Teaser 3D' }));
 
     expect(screen.getByText('O DESAFIO (BRIEFING)')).toBeInTheDocument();
     expect(screen.getByRole('dialog')).toBeInTheDocument();
-    expect(window.location.hash).toBe('#projeto/arraia-do-boteco');
+    expect(window.location.pathname).toBe('/projetos/arraia-do-boteco');
+    expect(document.title).toContain('Arraiá do Boteco');
   });
 
   it('deve abrir direto o projeto indicado no link (#projeto/<id>) e fechar com ESC', () => {
@@ -56,7 +57,29 @@ describe('Integração Completa do App', () => {
 
     fireEvent.keyDown(window, { key: 'ArrowRight' });
     expect(screen.getByRole('heading', { level: 2, name: 'Raneychas - Volume 6.0' })).toBeInTheDocument();
-    expect(window.location.hash).toBe('#projeto/raneychas-6.0');
+    expect(window.location.pathname).toBe('/projetos/raneychas-6.0');
+  });
+
+  it('deve abrir a página própria do projeto em /projetos/<id>, com links para outros projetos', () => {
+    window.history.replaceState(null, '', '/projetos/pagode-day');
+    renderApp();
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Pagode Day' })).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    const others = within(screen.getByRole('region', { name: 'Outros projetos' })).getAllByRole('link');
+    expect(others).toHaveLength(4);
+    others.forEach((link) => expect(link.getAttribute('href')).toMatch(/^\/projetos\/.+/));
+  });
+
+  it('cada cartão é um link para a página do projeto, e Ctrl+clique não abre o visualizador', () => {
+    renderApp();
+    const card = screen.getByRole('link', { name: 'Abrir projeto: Pagode Day' });
+    expect(card).toHaveAttribute('href', '/projetos/pagode-day');
+
+    card.addEventListener('click', (e) => e.preventDefault(), { once: true }); // o jsdom não navega
+    fireEvent.click(card, { ctrlKey: true });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(window.location.pathname).toBe('/');
   });
 
   it('não deve mostrar nenhum botão de admin no site público', () => {

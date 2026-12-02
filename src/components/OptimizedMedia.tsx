@@ -5,14 +5,27 @@ type ImgProps = Omit<React.ImgHTMLAttributes<HTMLImageElement>, 'src'> & {
   src: string;
   /** Largura de exibição aproximada, usada para escolher a versão otimizada. */
   width?: number;
+  /** Dimensões reais da imagem (ver utils/mediaSize): reservam o espaço antes de ela carregar. */
+  intrinsicWidth?: number;
+  intrinsicHeight?: number;
 };
 
 /** <img> que usa a versão WebP otimizada e volta ao arquivo original se ela não existir. */
-export const OptimizedImg: React.FC<ImgProps> = ({ src, width = 800, alt = '', decoding = 'async', ...rest }) => {
+export const OptimizedImg: React.FC<ImgProps> = ({
+  src,
+  width = 800,
+  alt = '',
+  decoding = 'async',
+  intrinsicWidth,
+  intrinsicHeight,
+  ...rest
+}) => {
   const [failed, setFailed] = useState(false);
   return (
     <img
       {...rest}
+      width={intrinsicWidth}
+      height={intrinsicHeight}
       alt={alt}
       decoding={decoding}
       src={failed ? src : getOptimizedImageUrl(src, width)}

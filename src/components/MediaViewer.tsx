@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Play } from 'lucide-react';
 import { OptimizedImg, OptimizedVideo } from './OptimizedMedia';
+import { mediaSize } from '../utils/mediaSize';
 
 interface MediaViewerProps {
   media: {
@@ -50,6 +51,7 @@ export const MediaViewer: React.FC<MediaViewerProps> = ({ media, stage = false, 
               <OptimizedImg
                 src={media.thumbnail}
                 width={stage ? 900 : 800}
+                {...mediaSize(media.thumbnail)}
                 alt=""
                 loading="lazy"
                 className={
@@ -131,6 +133,7 @@ export const MediaViewer: React.FC<MediaViewerProps> = ({ media, stage = false, 
         <OptimizedImg
           src={media.url}
           width={1000}
+          {...mediaSize(media.url)}
           alt={media.caption || 'Visual do Portfólio'}
           loading="lazy"
           className="w-full h-auto max-h-[75vh] object-contain mx-auto"

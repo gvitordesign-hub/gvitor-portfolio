@@ -12,6 +12,7 @@ import { categoryLabel } from '../../data/categories';
 import { Cover } from './cover';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { useInView } from '../../hooks/useInView';
+import { isPlainClick, projectPath } from '../../utils/projectRoutes';
 import type { SelectProject } from './types';
 
 const pad = (value: number) => String(value).padStart(2, '0');
@@ -109,8 +110,13 @@ interface ProjectCardProps {
 const ProjectCard: React.FC<ProjectCardProps> = ({ project, position, total, load, withStack, movedRef, onSelect }) => {
   const [hot, setHot] = useState(false);
 
-  const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
-    if ((movedRef.current ?? 0) > 6) return; // foi um arrasto, não um clique
+  const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if ((movedRef.current ?? 0) > 6) {
+      e.preventDefault(); // foi um arrasto, não um clique
+      return;
+    }
+    if (!isPlainClick(e)) return; // Ctrl+clique etc.: abre a página do projeto em outra aba
+    e.preventDefault();
     const r = e.currentTarget.getBoundingClientRect();
     onSelect(project, { top: r.top, left: r.left, width: r.width, height: r.height });
   };
@@ -118,8 +124,9 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, position, total, loa
   return (
     <li style={{ '--i': position - 1 } as React.CSSProperties} className="pcard-item relative shrink-0 snap-start w-[72vw] max-w-[340px] sm:w-[clamp(280px,24vw,420px)] sm:max-w-none hover:z-10 focus-within:z-10">
       {load && withStack && <CardStack pieces={project.media.slice(1, 1 + MAX_SHEETS)} />}
-      <button
-        type="button"
+      <a
+        href={projectPath(project)}
+        draggable={false}
         data-cursor="Abrir"
         data-project-card={project.id}
         aria-label={`Abrir projeto: ${project.title}`}
@@ -153,7 +160,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, position, total, loa
             </span>
           </span>
         </span>
-      </button>
+      </a>
     </li>
   );
 };

@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from 'react';
  */
 export const useInView = <T extends Element>(threshold: number = 0.2, rootMargin: string = '0px') => {
   const ref = useRef<T>(null);
-  const [inView, setInView] = useState<boolean>(() => typeof IntersectionObserver === 'undefined');
+  const [inView, setInView] = useState<boolean>(() => typeof window !== 'undefined' && typeof IntersectionObserver === 'undefined');
 
   useEffect(() => {
     const el = ref.current;

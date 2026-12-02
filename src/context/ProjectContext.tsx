@@ -65,7 +65,7 @@ const loginErrorMessage = (code: string): string => {
 const ProjectContext = createContext<ProjectContextType | undefined>(undefined);
 
 export const ProjectProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [projects, setProjects] = useState<Project[]>(() => (isFirebaseConfigured() ? [] : fallbackProjects));
+  const [projects, setProjects] = useState<Project[]>(fallbackProjects);
   const [loading, setLoading] = useState<boolean>(() => !!isFirebaseConfigured());
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState<boolean>(() => !isFirebaseConfigured());

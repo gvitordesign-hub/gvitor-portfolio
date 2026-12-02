@@ -1,5 +1,5 @@
 import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
+import { createRoot, hydrateRoot } from 'react-dom/client'
 // Fontes servidas pelo próprio site (sem depender do Google Fonts)
 import '@fontsource-variable/plus-jakarta-sans/index.css'
 import '@fontsource/chakra-petch/latin-500.css'
@@ -10,10 +10,15 @@ import './styles/studio.css'
 import App from './App.tsx'
 import { ProjectProvider } from './context/ProjectContext'
 
-createRoot(document.getElementById('root')!).render(
+const container = document.getElementById('root')!
+const app = (
   <StrictMode>
     <ProjectProvider>
       <App />
     </ProjectProvider>
-  </StrictMode>,
+  </StrictMode>
 )
+
+// Páginas geradas no build já chegam com o conteúdo: o React só assume. Nas demais (dev, admin) ele monta tudo.
+if (container.dataset.path === window.location.pathname) hydrateRoot(container, app)
+else createRoot(container).render(app)

@@ -3,6 +3,7 @@ import { ArrowUpRight } from 'lucide-react';
 import type { Project } from '../../data/projects';
 import { categoryLabel } from '../../data/categories';
 import { Cover } from './cover';
+import { isPlainClick, projectPath } from '../../utils/projectRoutes';
 import type { SelectProject } from './types';
 
 const pad = (value: number) => String(value).padStart(2, '0');
@@ -68,13 +69,15 @@ export const ProjectIndex: React.FC<ProjectIndexProps> = ({ projects, onSelect }
       >
         {projects.map((project, i) => (
           <li key={project.id}>
-            <button
-              type="button"
+            <a
+              href={projectPath(project)}
               data-cursor=""
-              onClick={(e) =>
+              onClick={(e) => {
+                if (!isPlainClick(e)) return;
+                e.preventDefault();
                 // Sem cartão de origem: a abertura parte de um ponto ao redor do clique.
-                onSelect(project, { top: e.clientY - 100, left: e.clientX - 80, width: 160, height: 200 })
-              }
+                onSelect(project, { top: e.clientY - 100, left: e.clientX - 80, width: 160, height: 200 });
+              }}
               onPointerEnter={() => setActiveId(project.id)}
               onFocus={() => setActiveId(project.id)}
               onBlur={() => setActiveId(null)}
@@ -102,7 +105,7 @@ export const ProjectIndex: React.FC<ProjectIndexProps> = ({ projects, onSelect }
                 className="hidden md:block w-6 h-6 text-gray-500 transition-all duration-300 group-hover:text-electricCyan group-hover:translate-x-1 group-hover:-translate-y-1"
                 aria-hidden="true"
               />
-            </button>
+            </a>
           </li>
         ))}
       </ul>

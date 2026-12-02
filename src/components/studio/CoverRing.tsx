@@ -5,7 +5,7 @@
  * Adaptado para React/Tailwind: o anel 3D de cartões agora mostra as capas do portfólio.
  * Os estilos ficam em src/styles/studio.css, com o prefixo "cover-ring" para não colidir com outros.
  */
-import React, { useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import type { Project } from '../../data/projects';
 import { OptimizedImg } from '../OptimizedMedia';
 
@@ -35,7 +35,20 @@ interface CoverRingProps {
 /** Anel 3D giratório com as capas dos projetos. Decorativo: fica oculto para leitores de tela. */
 export const CoverRing: React.FC<CoverRingProps> = ({ projects, onReady }) => {
   const loaded = useRef(new Set<string>());
+  const rootRef = useRef<HTMLDivElement>(null);
   const cards = projects.slice(0, MAX_CARDS);
+
+  // Com o HTML pronto, as capas podem terminar de carregar antes do React assumir a página (e o onLoad não dispara).
+  useEffect(() => {
+    const imgs = Array.from(rootRef.current?.querySelectorAll('img') ?? []);
+    imgs.forEach((img) => {
+      if (img.complete && img.naturalWidth > 0 && img.dataset.id) loaded.current.add(img.dataset.id);
+    });
+    if (imgs.length > 0 && loaded.current.size === imgs.length) onReady?.();
+    // Só na montagem: depois disso o onLoad de cada capa cuida da contagem.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   if (cards.length === 0) return null;
 
   const handleLoad = (id: string) => {
@@ -44,7 +57,7 @@ export const CoverRing: React.FC<CoverRingProps> = ({ projects, onReady }) => {
   };
 
   return (
-    <div aria-hidden="true" className="cover-ring">
+    <div ref={rootRef} aria-hidden="true" className="cover-ring">
       <div className="cover-ring__inner" style={{ '--quantity': cards.length } as React.CSSProperties}>
         {cards.map((project, index) => (
           <div
@@ -56,6 +69,7 @@ export const CoverRing: React.FC<CoverRingProps> = ({ projects, onReady }) => {
               <OptimizedImg
                 src={project.heroImage}
                 width={500}
+                data-id={project.id}
                 alt=""
                 draggable={false}
                 fetchPriority={index === 0 ? 'high' : 'low'}

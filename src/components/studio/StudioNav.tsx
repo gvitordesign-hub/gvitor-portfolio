@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import logoImg from '../../assets/logo.png';
 
 /** Topo minimalista: só a marca, centralizada. */
-export const StudioNav: React.FC = () => {
+export const StudioNav: React.FC<{ homeHref?: string }> = ({ homeHref = '#top' }) => {
   const [scrolled, setScrolled] = useState(false);
 
   // Fundo só depois de rolar um pouco
@@ -20,7 +20,7 @@ export const StudioNav: React.FC = () => {
       }`}
     >
       <nav aria-label="Principal" className="h-16 sm:h-20 px-5 sm:px-10 flex items-center justify-center">
-        <a href="#top" aria-label="GVITOR Design — início" className="flex items-center">
+        <a href={homeHref} aria-label="GVITOR Design — início" className="flex items-center">
           <img src={logoImg} alt="GVITOR DESIGN" className="h-7 sm:h-9 w-auto" />
         </a>
       </nav>

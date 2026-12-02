@@ -15,7 +15,7 @@ const setup = () => {
   return onSelect;
 };
 
-const projectButtons = () => screen.getAllByRole('button', { name: /^Abrir projeto:/ });
+const projectButtons = () => screen.getAllByRole('link', { name: /^Abrir projeto:/ });
 
 describe('Seção de trabalhos (carrossel e índice)', () => {
   it('cria uma fileira por categoria, com a quantidade de projetos de cada uma', () => {
@@ -24,7 +24,7 @@ describe('Seção de trabalhos (carrossel e índice)', () => {
       const count = projectsData.filter((p) => p.category === id).length;
       if (count === 0) continue;
       const row = screen.getByRole('region', { name: new RegExp(label) });
-      expect(within(row).getAllByRole('button', { name: /^Abrir projeto:/ })).toHaveLength(count);
+      expect(within(row).getAllByRole('link', { name: /^Abrir projeto:/ })).toHaveLength(count);
     }
   });
 
@@ -35,7 +35,7 @@ describe('Seção de trabalhos (carrossel e índice)', () => {
 
   it('abre o projeto ao clicar no cartão, informando de onde ele partiu', () => {
     const onSelect = setup();
-    fireEvent.click(screen.getByRole('button', { name: 'Abrir projeto: Pagode Day' }));
+    fireEvent.click(screen.getByRole('link', { name: 'Abrir projeto: Pagode Day' }));
 
     expect(onSelect).toHaveBeenCalledTimes(1);
     const [project, origin] = onSelect.mock.calls[0];
@@ -45,7 +45,7 @@ describe('Seção de trabalhos (carrossel e índice)', () => {
 
   it('marca cada cartão com o id do projeto (usado para a animação de volta ao fechar)', () => {
     setup();
-    const card = screen.getByRole('button', { name: 'Abrir projeto: Pagode Day' });
+    const card = screen.getByRole('link', { name: 'Abrir projeto: Pagode Day' });
     expect(card).toHaveAttribute('data-project-card', 'pagode-day');
   });
 
@@ -57,7 +57,7 @@ describe('Seção de trabalhos (carrossel e índice)', () => {
     expect(screen.queryByRole('region', { name: /Lançamentos Musicais/ })).not.toBeInTheDocument();
     expect(screen.getByRole('list', { name: /lista de projetos/i })).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Abrir projeto: Raneychas - Volume 6.0' }), { clientX: 400, clientY: 300 });
+    fireEvent.click(screen.getByRole('link', { name: 'Abrir projeto: Raneychas - Volume 6.0' }), { clientX: 400, clientY: 300 });
     expect(onSelect.mock.calls[0][0].id).toBe('raneychas-6.0');
     expect(onSelect.mock.calls[0][1]).toEqual(expect.objectContaining({ width: 160, height: 200 }));
   });
