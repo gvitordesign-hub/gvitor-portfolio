@@ -83,7 +83,7 @@ export const ProjectIndex: React.FC<ProjectIndexProps> = ({ projects, onSelect }
             >
               <span className="font-mono text-xs text-gray-500 group-hover:text-electricCyan transition-colors">{pad(i + 1)}</span>
 
-              <span className="font-title font-extrabold uppercase leading-[1.02] tracking-tight text-[clamp(1.25rem,2.7vw,2.8rem)] text-white transition-all duration-500 group-hover:translate-x-3 group-hover:text-electricCyan">
+              <span className="font-title font-extrabold uppercase leading-[1.02] tracking-tight text-[clamp(1.5rem,3.6vw,3.8rem)] text-white transition-all duration-500 group-hover:translate-x-3 group-hover:text-electricCyan">
                 {project.title}
               </span>
 

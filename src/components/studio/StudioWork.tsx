@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useInView } from '../../hooks/useInView';
 import { GalleryHorizontal, List } from 'lucide-react';
 import { useProjects } from '../../context/ProjectContext';
 import type { Project } from '../../data/projects';
@@ -23,6 +24,7 @@ const VIEWS = [
 export const StudioWork: React.FC<StudioWorkProps> = ({ onProjectSelect }) => {
   const { projects } = useProjects();
   const [view, setView] = useState<View>('carousel');
+  const [headRef, headIn] = useInView<HTMLDivElement>(0.3);
 
   // Uma fileira por categoria (só as que têm projetos), como um catálogo.
   const rows = (Object.keys(CATEGORY_LABELS) as Project['category'][])
@@ -32,13 +34,17 @@ export const StudioWork: React.FC<StudioWorkProps> = ({ onProjectSelect }) => {
   return (
     <section id="portfolio" className="relative pt-20 sm:pt-32 pb-12 sm:pb-24">
       <header className="px-5 sm:px-10 mb-6 sm:mb-10 flex flex-col gap-8 sm:gap-10">
-        <div>
+        <div ref={headRef} className={headIn ? 'is-in' : ''}>
           <p className="mono-label text-electricCyan mb-4">(01) Trabalhos selecionados</p>
-          <h2 className="font-title font-extrabold uppercase leading-[0.88] tracking-[-0.02em] text-[clamp(2rem,8.6vw,10rem)]">
-            Trabalhos<span className="sr-only"> ({pad(projects.length)} projetos)</span>
-            <sup aria-hidden="true" className="ml-2 align-top font-mono text-[0.16em] tracking-widest text-electricCyan">
-              {pad(projects.length)}
-            </sup>
+          <h2 className="font-title font-extrabold uppercase leading-[0.88] tracking-[0.01em] text-[clamp(2.6rem,14vw,15rem)]">
+            <span className="line-mask-view">
+              <span>
+                Trabalhos<span className="sr-only"> ({pad(projects.length)} projetos)</span>
+                <sup aria-hidden="true" className="ml-2 align-top font-mono text-[0.16em] tracking-widest text-electricCyan">
+                  {pad(projects.length)}
+                </sup>
+              </span>
+            </span>
           </h2>
         </div>
 
@@ -71,8 +77,8 @@ export const StudioWork: React.FC<StudioWorkProps> = ({ onProjectSelect }) => {
         <p className="px-5 sm:px-10 py-24 text-center text-gray-500">Nenhum projeto cadastrado ainda.</p>
       ) : view === 'carousel' ? (
         <div className="space-y-2 sm:space-y-6">
-          {rows.map((row) => (
-            <ProjectRow key={row.id} title={row.title} projects={row.projects} onSelect={onProjectSelect} />
+          {rows.map((row, i) => (
+            <ProjectRow key={row.id} title={row.title} projects={row.projects} onSelect={onProjectSelect} rowIndex={i} />
           ))}
         </div>
       ) : (

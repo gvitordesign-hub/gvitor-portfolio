@@ -1,4 +1,5 @@
 import React, { useRef } from 'react';
+import { useInView } from '../../hooks/useInView';
 import { ArrowUp, ArrowUpRight, MessageCircle } from 'lucide-react';
 import { whatsappLink, PHONE_DISPLAY, INSTAGRAM_URL, INSTAGRAM_HANDLE } from '../../config/contact';
 import { useBahiaClock } from '../../hooks/useBahiaClock';
@@ -50,10 +51,11 @@ const MagneticButton: React.FC = () => {
 
 export const StudioContact: React.FC = () => {
   const clock = useBahiaClock();
+  const [sectionRef, inView] = useInView<HTMLElement>(0.2);
 
   return (
     <>
-      <section id="contact" className="relative overflow-hidden px-5 sm:px-10 pt-24 sm:pt-40 pb-16 border-t border-white/10">
+      <section id="contact" ref={sectionRef} className={`${inView ? 'is-in' : ''} relative overflow-hidden px-5 sm:px-10 pt-24 sm:pt-40 pb-16 border-t border-white/10`}>
         <div
           aria-hidden="true"
           className="absolute -right-40 top-10 w-[34rem] h-[34rem] rounded-full bg-magneticViolet/15 blur-[140px] pointer-events-none"
@@ -65,10 +67,23 @@ export const StudioContact: React.FC = () => {
 
         <p className="relative mono-label text-electricCyan mb-10 sm:mb-16">(03) Contato</p>
 
-        <h2 className="relative font-title font-extrabold uppercase leading-[0.9] tracking-[-0.02em] text-[clamp(2.4rem,6.8vw,9.5rem)]">
-          Vamos criar
-          <br />
-          <span className="text-outline">algo grande?</span>
+        <h2 className="relative font-title font-extrabold uppercase leading-[0.9] tracking-[0.01em] text-[clamp(2.6rem,11.5vw,13rem)]">
+          <span className="line-mask-view">
+            <span>Vamos criar</span>
+          </span>
+          <span className="line-mask-view">
+            <span className="text-outline">
+              {'algo grande?'.split('').map((char, i) =>
+                char === ' ' ? (
+                  ' '
+                ) : (
+                  <span key={i} className="fill-letter" style={{ '--i': i } as React.CSSProperties}>
+                    {char}
+                  </span>
+                ),
+              )}
+            </span>
+          </span>
         </h2>
 
         <div className="relative mt-14 sm:mt-20 grid lg:grid-cols-2 gap-14 items-center">

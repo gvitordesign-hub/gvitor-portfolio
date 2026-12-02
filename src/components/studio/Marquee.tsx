@@ -7,7 +7,7 @@ export const Marquee: React.FC = () => {
   const row = WORDS.map((word, i) => (
     <span key={word} className="flex items-center shrink-0">
       <span
-        className={`font-title text-4xl sm:text-6xl font-extrabold uppercase px-6 sm:px-10 ${
+        className={`font-title text-5xl sm:text-7xl font-bold uppercase px-6 sm:px-10 ${
           i % 2 === 0 ? 'text-white' : 'text-outline'
         }`}
       >
@@ -21,9 +21,11 @@ export const Marquee: React.FC = () => {
 
   return (
     <div aria-hidden="true" className="marquee-pause border-y border-white/10 py-5 sm:py-7 overflow-hidden select-none">
-      <div className="marquee-track">
+      <div className="marquee-skew">
+        <div className="marquee-track">
         <div className="flex shrink-0">{row}</div>
         <div className="flex shrink-0">{row}</div>
+        </div>
       </div>
     </div>
   );

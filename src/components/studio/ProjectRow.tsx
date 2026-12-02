@@ -1,9 +1,17 @@
+/*
+ * Efeito de pasta (folhas que se abrem em leque atrás do cartão ao passar o mouse):
+ * From Uiverse.io by musashi-13 - https://uiverse.io/musashi-13/honest-snake-24
+ * MIT License, Copyright (c) musashi-13 (Karan Hathwar), musashi-13 (Karan Hathwar)
+ * Adaptado: as folhas mostram as outras peças do projeto. Estilos em src/styles/studio.css (.pcard-*).
+ */
 import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { ArrowUpRight, ChevronLeft, ChevronRight } from 'lucide-react';
-import type { Project } from '../../data/projects';
+import type { MediaItem, Project } from '../../data/projects';
+import { OptimizedImg } from '../OptimizedMedia';
 import { categoryLabel } from '../../data/categories';
 import { Cover } from './cover';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
+import { useInView } from '../../hooks/useInView';
 import type { SelectProject } from './types';
 
 const pad = (value: number) => String(value).padStart(2, '0');
@@ -61,6 +69,31 @@ const useDragScroll = (ref: React.RefObject<HTMLElement | null>) => {
   return moved;
 };
 
+const MAX_SHEETS = 5;
+
+/** Folhas atrás do cartão: cada uma mostra uma das outras peças do projeto. */
+const CardStack: React.FC<{ pieces: MediaItem[] }> = ({ pieces }) => {
+  if (pieces.length === 0) return null;
+  const total = pieces.length;
+  // A peça 2 fica na folha mais próxima do cartão; as seguintes ficam mais abertas e mais transparentes.
+  return (
+    <span aria-hidden="true" className="pcard-stack">
+      {[...pieces.entries()].reverse().map(([k, item]) => {
+        const still = item.type === 'image' ? item.url : item.thumbnail;
+        return (
+          <span
+            key={k}
+            className="pcard-sheet"
+            style={{ '--a': `${4 * (k + 1)}deg`, '--o': (total - k) / (total + 1), zIndex: total - k } as React.CSSProperties}
+          >
+            {still && <OptimizedImg src={still} width={500} alt="" loading="lazy" draggable={false} className="h-full w-full object-cover" />}
+          </span>
+        );
+      })}
+    </span>
+  );
+};
+
 interface ProjectCardProps {
   project: Project;
   position: number;
@@ -79,7 +112,8 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, position, total, mov
   };
 
   return (
-    <li className="relative shrink-0 snap-start w-[72vw] max-w-[340px] sm:w-[clamp(280px,24vw,420px)] sm:max-w-none hover:z-10 focus-within:z-10">
+    <li style={{ '--i': position - 1 } as React.CSSProperties} className="pcard-item relative shrink-0 snap-start w-[72vw] max-w-[340px] sm:w-[clamp(280px,24vw,420px)] sm:max-w-none hover:z-10 focus-within:z-10">
+      <CardStack pieces={project.media.slice(1, 1 + MAX_SHEETS)} />
       <button
         type="button"
         data-cursor="Abrir"
@@ -88,7 +122,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, position, total, mov
         onClick={handleClick}
         onPointerEnter={() => setHot(true)}
         onPointerLeave={() => setHot(false)}
-        className="pcard group relative block w-full aspect-[4/5] overflow-hidden bg-[#111] text-left cursor-pointer"
+        className="pcard group relative z-[1] block w-full aspect-[4/5] overflow-hidden bg-[#111] text-left cursor-pointer"
       >
         <Cover project={project} width={900} playing={hot} />
 
@@ -124,11 +158,14 @@ interface ProjectRowProps {
   title: string;
   projects: Project[];
   onSelect: SelectProject;
+  /** Posição da fileira (alterna o sentido do deslize lateral ao rolar). */
+  rowIndex?: number;
 }
 
 /** Uma fileira horizontal de cartões grandes (estilo catálogo de streaming). */
-export const ProjectRow: React.FC<ProjectRowProps> = ({ title, projects, onSelect }) => {
+export const ProjectRow: React.FC<ProjectRowProps> = ({ title, projects, onSelect, rowIndex = 0 }) => {
   const headingId = useId();
+  const [rowRef, inView] = useInView<HTMLElement>(0.12);
   const scrollerRef = useRef<HTMLUListElement>(null);
   const movedRef = useDragScroll(scrollerRef);
   const reduced = useMediaQuery('(prefers-reduced-motion: reduce)', false);
@@ -164,9 +201,14 @@ export const ProjectRow: React.FC<ProjectRowProps> = ({ title, projects, onSelec
   const fits = edges.start && edges.end;
 
   return (
-    <section aria-labelledby={headingId} className="prow">
-      <div className="mb-2 sm:mb-3 flex items-end justify-between gap-4 px-5 sm:px-10">
-        <h3 id={headingId} className="font-title text-2xl sm:text-4xl font-extrabold uppercase leading-none tracking-tight">
+    <section
+      ref={rowRef}
+      aria-labelledby={headingId}
+      className={`prow ${inView ? 'is-in' : ''}`}
+      style={{ '--dir': rowIndex % 2 === 0 ? 1 : -1 } as React.CSSProperties}
+    >
+      <div className="relative z-10 mb-2 sm:mb-3 flex items-end justify-between gap-4 px-5 sm:px-10">
+        <h3 id={headingId} className="font-title text-3xl sm:text-5xl font-bold uppercase leading-none tracking-[0.01em]">
           {title}
           <span className="ml-3 align-middle font-mono text-[11px] font-normal tracking-[0.18em] text-gray-500">{pad(projects.length)}</span>
         </h3>

@@ -421,7 +421,7 @@ export const ProjectViewer: React.FC<ProjectViewerProps> = ({
 
           <h2
             id={titleId}
-            className="viewer-rise mt-3 font-title text-[clamp(1.7rem,2.6vw,2.7rem)] font-extrabold uppercase leading-[1] tracking-[-0.01em]"
+            className="viewer-rise mt-3 font-title text-[clamp(2rem,3.2vw,3.4rem)] font-extrabold uppercase leading-[1] tracking-[0.01em]"
             style={{ '--d': '0.42s' } as React.CSSProperties}
           >
             {project.title}

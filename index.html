@@ -6,14 +6,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0B0B0B" />
 
-    <title>GVITOR Design | Direção de Arte e Motion para Artistas e Eventos</title>
+    <title>Designer de Flyers e Motion para Eventos | GVITOR Design</title>
     <meta
       name="description"
-      content="Gonçalo Vitor: designer e diretor de arte com mais de 10 anos no showbusiness. Identidades visuais, campanhas de eventos, lançamentos musicais e motion graphics. Peça seu orçamento pelo WhatsApp."
+      content="Flyers, identidade visual, capas de CD e motion para artistas e eventos. Mais de 10 anos no showbusiness. Peça seu orçamento pelo WhatsApp."
     />
+    <link rel="canonical" href="https://gvitor.com.br/" />
 
     <!-- Compartilhamento (WhatsApp, Instagram, Facebook, LinkedIn) -->
     <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://gvitor.com.br/" />
     <meta property="og:locale" content="pt_BR" />
     <meta property="og:site_name" content="GVITOR Design" />
     <meta property="og:title" content="GVITOR Design | Design de elite para artistas e grandes eventos" />
@@ -21,7 +23,8 @@
       property="og:description"
       content="Identidades visuais, campanhas de eventos, lançamentos musicais e motion graphics para o showbusiness."
     />
-    <meta property="og:image" content="/og-image.jpg" />
+    <meta property="og:image" content="https://gvitor.com.br/og-image.jpg" />
+    <meta property="og:image:alt" content="GVITOR Design: direção de arte e motion para artistas e eventos" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -30,9 +33,51 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Syne:wght@700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Chakra+Petch:wght@500;600;700&display=swap"
       rel="stylesheet"
     />
+
+    <!-- Dados estruturados: quem é a GVITOR Design (telefone e Instagram iguais a src/config/contact.ts) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "ProfessionalService",
+          "@id": "https://gvitor.com.br/#negocio",
+          "name": "GVITOR Design",
+          "url": "https://gvitor.com.br/",
+          "image": "https://gvitor.com.br/og-image.jpg",
+          "telephone": "+5577998645665",
+          "address": {
+            "@type": "PostalAddress",
+            "addressLocality": "Livramento de Nossa Senhora",
+            "addressRegion": "BA",
+            "addressCountry": "BR"
+          },
+          "areaServed": { "@type": "Country", "name": "Brasil" },
+          "founder": { "@id": "https://gvitor.com.br/#goncalo" },
+          "sameAs": ["https://www.instagram.com/gvitordesign"]
+        },
+        {
+          "@type": "Person",
+          "@id": "https://gvitor.com.br/#goncalo",
+          "name": "Gonçalo Vitor",
+          "jobTitle": "Designer gráfico e diretor de arte",
+          "worksFor": { "@id": "https://gvitor.com.br/#negocio" },
+          "sameAs": ["https://www.instagram.com/gvitordesign"]
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://gvitor.com.br/#site",
+          "url": "https://gvitor.com.br/",
+          "name": "GVITOR Design",
+          "inLanguage": "pt-BR",
+          "publisher": { "@id": "https://gvitor.com.br/#negocio" }
+        }
+      ]
+    }
+    </script>
   </head>
   <body>
     <div id="root"></div>

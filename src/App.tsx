@@ -8,6 +8,7 @@ import { StudioContact } from './components/studio/StudioContact';
 import { Cursor } from './components/studio/Cursor';
 import { ProjectViewer } from './components/studio/ProjectViewer';
 import type { OriginRect } from './components/studio/types';
+import { useScrollEffects } from './hooks/useScrollEffects';
 import { useProjects } from './context/ProjectContext';
 import type { Project } from './data/projects';
 
@@ -31,6 +32,7 @@ const readHash = () => {
 };
 
 export const App: React.FC = () => {
+  useScrollEffects();
   const { projects } = useProjects();
   const [selectedId, setSelectedId] = useState<string | null>(() => readHash().projectId);
   const [currentView, setCurrentView] = useState<'portfolio' | 'admin'>(() => (readHash().isAdmin ? 'admin' : 'portfolio'));

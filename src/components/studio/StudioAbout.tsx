@@ -96,7 +96,7 @@ export const StudioAbout: React.FC = () => {
 
         <div className="lg:col-span-7 space-y-12 sm:space-y-16">
           <WordReveal
-            className="font-title font-extrabold uppercase leading-[1.02] tracking-tight text-[clamp(2.2rem,5.4vw,5rem)]"
+            className="font-title font-extrabold uppercase leading-[1.02] tracking-tight text-[clamp(2.4rem,7vw,7rem)]"
             words={[
               { t: 'O' },
               { t: 'designer' },
@@ -150,7 +150,7 @@ export const StudioAbout: React.FC = () => {
                         <span className="font-mono text-xs text-gray-500 group-hover:text-electricCyan transition-colors">
                           {String(i + 1).padStart(2, '0')}
                         </span>
-                        <span className="flex-1 font-title text-xl sm:text-3xl font-extrabold uppercase leading-tight transition-colors group-hover:text-electricCyan">
+                        <span className="flex-1 font-title text-2xl sm:text-4xl font-bold uppercase leading-tight transition-colors group-hover:text-electricCyan">
                           {service.title}
                         </span>
                         <Plus
